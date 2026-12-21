@@ -1,0 +1,74 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure debug keystore exists
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Rename APK for direct download
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/lara-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lara-debug-apk
+          path: app/build/outputs/apk/debug/lara-debug.apk
+          retention-days: 30
+
+      - name: Publish latest GitHub Release with APK
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Lara Latest APK
+          body: |
+            Automated build of **Lara — Personal Voice AI Assistant**.
+
+            ### Install on Android
+            1. Download **`lara-debug.apk`** below.
+            2. Open the file on your Android phone and allow **Install unknown apps** if prompted.
+            3. Launch **Lara**, grant microphone & notification permissions, and tap the dial to speak.
+          files: app/build/outputs/apk/debug/lara-debug.apk
+          make_latest: true

@@ -1,0 +1,6 @@
+{
+  "name": "Lara",
+  "description": "Personal voice AI assistant with animated orb, multilingual speech, deep-link actions, memory, routines, and sandboxed skills.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

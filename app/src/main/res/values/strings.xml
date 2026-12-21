@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Lara</string>
+    <string name="nav_lara">Lara</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_skills">Skills</string>
+    <string name="nav_routines">Routines</string>
+    <string name="settings_title">Settings</string>
+    <string name="orb_cd">Tap to talk to Lara</string>
+    <string name="state_idle">READY</string>
+    <string name="state_listening">LISTENING</string>
+    <string name="state_thinking">THINKING</string>
+    <string name="state_speaking">SPEAKING</string>
+    <string name="always_listening">Always listening</string>
+    <string name="wake_word_hint">Say \"Lara\" followed by your command</string>
+    <string name="type_command_hint">Type a command in EN / తెలుగు / हिन्दी</string>
+    <string name="notif_channel_name">Lara Alerts</string>
+    <string name="notif_channel_desc">Timers and reminders set with Lara</string>
+    <string name="mic_permission_needed">Microphone permission is needed to talk to Lara.</string>
+    <string name="grant_permission">Grant</string>
+</resources>
