@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,8 +25,16 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null || true
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Ensure debug keystore exists
         run: |
@@ -45,7 +55,13 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --stacktrace
+          else
+            gradle :app:assembleDebug --stacktrace
+          fi
 
       - name: Rename APK for direct download
         run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/lara-debug.apk
@@ -72,3 +88,15 @@ jobs:
             3. Launch **Lara**, grant microphone & notification permissions, and tap the dial to speak.
           files: app/build/outputs/apk/debug/lara-debug.apk
           make_latest: true
+
+      - name: Fix README download links with real repository path
+        if: github.event_name == 'push'
+        run: |
+          if grep -q "YOUR_USERNAME/lara-voice-assistant" README.md; then
+            sed -i "s|YOUR_USERNAME/lara-voice-assistant|${GH_REPO}|g" README.md
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "docs: update APK download link to ${GH_REPO} [skip ci]"
+            git push
+          fi
